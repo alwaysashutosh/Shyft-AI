@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Fraunces", Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+:root {
+  --radius: 0.75rem;
+  /* Editorial Alabaster, Ink Charcoal, Deep Forest Pine & Warm Terracotta tokens */
+  --background: #f7f4ed;
+  --foreground: #141715;
+  --card: #ffffff;
+  --card-foreground: #141715;
+  --popover: #ffffff;
+  --popover-foreground: #141715;
+  --primary: #173b2d;
+  --primary-foreground: #f7f4ed;
+  --secondary: #efeae0;
+  --secondary-foreground: #141715;
+  --muted: #eee8dc;
+  --muted-foreground: #5a6058;
+  --accent: #e5ede8;
+  --accent-foreground: #141715;
+  --studio-terracotta: #b85d3b;
+  --studio-dark: #121b17;
+  --destructive: #b43c2e;
+  --destructive-foreground: #ffffff;
+  --border: #dfd8ca;
+  --input: #d7cfc0;
+  --ring: #255a44;
+
+  /* Centralized Elevation & Motion Tokens */
+  --shadow-studio-card: 0 1px 2px rgba(20, 23, 21, 0.04), 0 10px 26px -14px rgba(20, 23, 21, 0.09);
+  --shadow-studio-frame: 0 22px 54px -18px rgba(18, 27, 23, 0.18), 0 4px 14px -4px rgba(18, 27, 23, 0.06);
+  --shadow-studio-float: 0 26px 50px -14px rgba(18, 27, 23, 0.24);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 180ms;
+  --duration-reveal: 680ms;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased font-sans;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+.studio-grid-bg {
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(23, 59, 45, 0.06), transparent 42%),
+    radial-gradient(circle at 88% 12%, rgba(184, 93, 59, 0.07), transparent 36%),
+    linear-gradient(to right, rgba(20, 23, 21, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 23, 21, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+.studio-frame-shadow {
+  box-shadow: var(--shadow-studio-frame);
+}
+
+.studio-float-shadow {
+  box-shadow: var(--shadow-studio-float);
+}
+
+.studio-card-shadow {
+  box-shadow: var(--shadow-studio-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
