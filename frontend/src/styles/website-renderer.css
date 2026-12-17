@@ -1,0 +1,83 @@
+/* Controlled visual diversity & lightweight motion styles scoped strictly to customer site renderer */
+
+[data-slot="website-theme-root"] {
+  --site-motion-duration: 380ms;
+  --site-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --site-heading-tracking: -0.02em;
+}
+
+[data-slot="website-theme-root"][data-design-direction="editorial_luxury"] {
+  --site-heading-tracking: -0.025em;
+}
+
+[data-slot="website-theme-root"][data-design-direction="bold_contemporary"] {
+  --site-heading-tracking: -0.03em;
+}
+
+[data-slot="website-theme-root"][data-design-direction="clinical_calm"],
+[data-slot="website-theme-root"][data-design-direction="professional_corporate"] {
+  --site-heading-tracking: -0.015em;
+}
+
+[data-slot="website-theme-root"][data-design-direction="playful_colorful"] {
+  --site-heading-tracking: -0.01em;
+}
+
+/* Lightweight entrance reveal keyed to section intersection + motion_profile */
+[data-slot="website-theme-root"]:not([data-motion-profile="none"]) .site-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity var(--site-motion-duration) var(--site-motion-ease),
+    transform var(--site-motion-duration) var(--site-motion-ease);
+}
+
+[data-slot="website-theme-root"][data-motion-profile="editorial"] .site-reveal {
+  --site-motion-duration: 520ms;
+  transform: translateY(18px);
+}
+
+[data-slot="website-theme-root"][data-motion-profile="scroll_showcase"] .site-reveal {
+  --site-motion-duration: 560ms;
+  transform: translateY(22px) scale(0.99);
+}
+
+[data-slot="website-theme-root"] .site-reveal[data-visible="true"],
+[data-slot="website-theme-root"][data-motion-profile="none"] .site-reveal {
+  opacity: 1;
+  transform: none;
+}
+
+/* Restrained tactile hover transitions on interactive site cards & buttons */
+[data-slot="website-theme-root"]:not([data-motion-profile="none"]) .site-card-interactive {
+  transition:
+    transform 220ms var(--site-motion-ease),
+    box-shadow 220ms var(--site-motion-ease),
+    border-color 220ms var(--site-motion-ease);
+}
+
+[data-slot="website-theme-root"]:not([data-motion-profile="none"]) .site-card-interactive:hover {
+  transform: translateY(-2px);
+}
+
+[data-slot="website-theme-root"]:not([data-motion-profile="none"]) .site-btn-interactive {
+  transition:
+    transform 160ms var(--site-motion-ease),
+    opacity 160ms ease,
+    box-shadow 180ms ease;
+}
+
+[data-slot="website-theme-root"]:not([data-motion-profile="none"]) .site-btn-interactive:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+/* Always respect OS reduced-motion settings */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="website-theme-root"] .site-reveal,
+  [data-slot="website-theme-root"] .site-card-interactive,
+  [data-slot="website-theme-root"] .site-btn-interactive {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
