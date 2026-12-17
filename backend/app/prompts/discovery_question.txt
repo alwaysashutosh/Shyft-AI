@@ -1,0 +1,28 @@
+Business Onboarding Profile:
+- Name: {business_name}
+- Category: {business_category}
+- Description: {business_description}
+- Location: {business_location}
+- Primary Goal: {primary_goal}
+
+Conversation Progress:
+- Current Stage: {current_stage}
+- Questions Asked So Far: {questions_asked} / {max_questions}
+- Follow-Up Requested On Field: {follow_up_field}
+
+Previous Q&A History:
+{qa_history}
+
+Already Collected Information:
+{collected_information}
+
+Missing Mandatory Topics (prioritize these):
+{missing_mandatory_topics}
+
+Remaining Optional Topics:
+{optional_topics}
+
+Allowed Field Keys For Your Next Question:
+{allowed_fields}
+
+Generate the single best next question for this business owner as structured JSON.
