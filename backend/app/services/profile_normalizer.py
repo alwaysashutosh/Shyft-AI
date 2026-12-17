@@ -95,6 +95,28 @@ class ProfileNormalizer:
         return cleaned or None
 
     @classmethod
+    def clean_truncated_string(cls, value: Any, max_length: int) -> str | None:
+        """Normalize text or list inputs to a single trimmed string bounded by max_length."""
+        if value is None or max_length <= 0:
+            return None
+        if isinstance(value, (list, tuple, set)):
+            items = cls.normalize_string_list(value)
+            cleaned = ", ".join(items) if items else None
+        else:
+            cleaned = cls.clean_string(value)
+        if not cleaned:
+            return None
+        if len(cleaned) <= max_length:
+            return cleaned
+        candidate = cleaned[:max_length].rstrip(" ,;:-")
+        last_space = candidate.rfind(" ")
+        if last_space >= max_length // 2:
+            word_trimmed = candidate[:last_space].rstrip(" ,;:-")
+            if word_trimmed:
+                return word_trimmed
+        return candidate or cleaned[:max_length].strip() or None
+
+    @classmethod
     def normalize_string_list(cls, value: Any) -> list[str]:
         """Convert strings or iterables into a clean deduplicated list."""
         if value is None:
@@ -133,22 +155,28 @@ class ProfileNormalizer:
         *,
         source: FactSource,
         verification_status: VerificationStatus,
-        default_category: str | None = None,
+        default_category: Any = None,
     ) -> list[OfferingItem]:
         """Normalize text or list inputs into deduplicated OfferingItem entries."""
         names = cls.normalize_string_list(raw_value)
-        return [
-            OfferingItem(
-                name=name[:160],
-                category=default_category,
-                description=None,
-                pricing=None,
-                source=source,
-                confidence=1.0 if verification_status != VerificationStatus.UNVERIFIED else 0.6,
-                verification_status=verification_status,
+        safe_category = cls.clean_truncated_string(default_category, 100)
+        items: list[OfferingItem] = []
+        for raw_name in names:
+            safe_name = cls.clean_truncated_string(raw_name, 160)
+            if not safe_name:
+                continue
+            items.append(
+                OfferingItem(
+                    name=safe_name,
+                    category=safe_category,
+                    description=None,
+                    pricing=None,
+                    source=source,
+                    confidence=1.0 if verification_status != VerificationStatus.UNVERIFIED else 0.6,
+                    verification_status=verification_status,
+                )
             )
-            for name in names
-        ]
+        return items
 
     @classmethod
     def normalize_industry_specific(

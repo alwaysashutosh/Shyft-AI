@@ -16,12 +16,24 @@ from app.main import app
 from app.models.business import BUSINESSES_COLLECTION
 from app.models.business_profile import BUSINESS_PROFILES_COLLECTION
 from app.models.conversation import CONVERSATIONS_COLLECTION
+from app.schemas.business import (
+    BusinessCategory,
+    BusinessContact,
+    BusinessGoal,
+    BusinessLocation,
+    BusinessResponse,
+    OnboardingStatus,
+)
 from app.schemas.business_profile import (
+    FactSource,
     GeminiExtractedOffering,
     GeminiProfileExtraction,
+    VerificationStatus,
 )
 from app.services.gemini_service import GeminiService, GeminiUnavailableError
 from app.services.profile_extractor import ProfileExtractorService
+from app.services.profile_merger import ProfileMerger
+from app.services.profile_normalizer import ProfileNormalizer
 from tests.auth_test_utils import (
     cleanup_test_users_async,
     register_and_authenticate_client,
@@ -416,6 +428,73 @@ class TestProfilesAPI(unittest.TestCase):
             res = client.post(f"/api/v1/profiles/extract/{biz_id}")
             self.assertEqual(res.status_code, 200, res.text)
             self.assertEqual(res.json()["source_metadata"]["extraction_method"], "gemini")
+
+
+class TestOfferingNormalizationBounds(unittest.TestCase):
+    """Regression unit tests ensuring long categories and offering names never fail OfferingItem validation."""
+
+    def test_long_cuisine_category_and_offering_name_are_safely_bounded(self) -> None:
+        long_cuisine = (
+            "Artisanal Neapolitan wood-fired sourdough pizzas, handmade pasta, "
+            "seasonal antipasti, single-origin espresso, and decadent pastry classics"
+        )
+        long_item_name = "Ultra-long signature platter " + ("with house-made sauces " * 10)
+
+        items = ProfileNormalizer.normalize_offerings(
+            [long_item_name, "Espresso"],
+            source=FactSource.DISCOVERY_ANSWER,
+            verification_status=VerificationStatus.VERIFIED,
+            default_category=long_cuisine,
+        )
+        self.assertEqual(len(items), 2)
+        for item in items:
+            self.assertLessEqual(len(item.name), 160)
+            self.assertIsNotNone(item.category)
+            self.assertLessEqual(len(item.category or ""), 100)
+
+        list_cat_items = ProfileNormalizer.normalize_offerings(
+            ["Masala Dosa"],
+            source=FactSource.DISCOVERY_ANSWER,
+            verification_status=VerificationStatus.VERIFIED,
+            default_category=["South Indian", "Filter Coffee", "Artisanal Breakfast Specialties & Savory Snacks"],
+        )
+        self.assertEqual(len(list_cat_items), 1)
+        self.assertLessEqual(len(list_cat_items[0].category or ""), 100)
+
+    def test_profile_merger_handles_long_restaurant_cuisine_and_specialties(self) -> None:
+        now = datetime.now(timezone.utc)
+        business = BusinessResponse(
+            business_id="biz_norm_1",
+            owner_user_id="usr_1",
+            business_name="Verve Bistro",
+            category=BusinessCategory.RESTAURANT_CAFE,
+            description="Contemporary neighborhood bistro serving wood-fired dishes and coffee.",
+            location=BusinessLocation(country="India", city="Bengaluru", address="Indiranagar"),
+            primary_goal=BusinessGoal.GET_MORE_CUSTOMERS,
+            contact=BusinessContact(phone="+91 98765 43210", email="hello@verve.in", website=None),
+            onboarding_status=OnboardingStatus.COMPLETED,
+            created_at=now,
+            updated_at=now,
+        )
+        long_cuisine = (
+            "Mediterranean & Continental cuisine featuring stone-baked sourdough flatbreads, "
+            "slow-roasted herbs, seasonal salads, and specialty coffee"
+        )
+        profile, _conflicts = ProfileMerger.merge(
+            business=business,
+            collected_information={
+                "cuisine_and_specialties": long_cuisine,
+                "signature_items": "Wood-Fired Margherita, Truffle Mushroom Flatbread",
+            },
+            messages=[
+                {"role": "user", "content": long_cuisine},
+                {"role": "user", "content": "Wood-Fired Margherita, Truffle Mushroom Flatbread"},
+            ],
+            gemini_extraction=None,
+        )
+        self.assertEqual(len(profile.offerings.products), 2)
+        for product in profile.offerings.products:
+            self.assertLessEqual(len(product.category or ""), 100)
 
 
 if __name__ == "__main__":

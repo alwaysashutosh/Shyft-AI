@@ -327,9 +327,7 @@ class ProfileMerger:
                 collected_information["signature_items"],
                 source=FactSource.DISCOVERY_ANSWER,
                 verification_status=VerificationStatus.VERIFIED,
-                default_category=ProfileNormalizer.clean_string(
-                    collected_information.get("cuisine_and_specialties")
-                ),
+                default_category=collected_information.get("cuisine_and_specialties"),
             )
             products.extend(items)
 
@@ -361,11 +359,18 @@ class ProfileMerger:
                 if off.name.lower() in existing_names:
                     continue
                 existing_names.add(off.name.lower())
+                safe_name = ProfileNormalizer.clean_truncated_string(off.name, 160)
+                if not safe_name:
+                    continue
                 item = OfferingItem(
-                    name=off.name,
-                    category=off.category,
-                    description=off.description,
-                    pricing=off.pricing if _is_grounded(off.pricing) else None,
+                    name=safe_name,
+                    category=ProfileNormalizer.clean_truncated_string(off.category, 100),
+                    description=ProfileNormalizer.clean_truncated_string(off.description, 500),
+                    pricing=(
+                        ProfileNormalizer.clean_truncated_string(off.pricing, 120)
+                        if _is_grounded(off.pricing)
+                        else None
+                    ),
                     source=FactSource.DISCOVERY_ANSWER,
                     confidence=0.9,
                     verification_status=VerificationStatus.VERIFIED,

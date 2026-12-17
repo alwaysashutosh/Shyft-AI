@@ -24,7 +24,6 @@ from app.schemas.business_profile import (
     ConflictResolutionInput,
     FactSource,
     GeminiProfileExtraction,
-    OfferingItem,
     ProfileCompletenessResponse,
     ProfileConflict,
     ProfileSourceMetadata,
@@ -515,25 +514,17 @@ class ProfileExtractorService:
 
         # Offerings
         if payload.products is not None:
-            profile.offerings.products = [
-                OfferingItem(
-                    name=name,
-                    source=FactSource.DISCOVERY_ANSWER,
-                    confidence=1.0,
-                    verification_status=VerificationStatus.OWNER_CONFIRMED,
-                )
-                for name in ProfileNormalizer.normalize_string_list(payload.products)
-            ]
+            profile.offerings.products = ProfileNormalizer.normalize_offerings(
+                payload.products,
+                source=FactSource.DISCOVERY_ANSWER,
+                verification_status=VerificationStatus.OWNER_CONFIRMED,
+            )
         if payload.services is not None:
-            profile.offerings.services = [
-                OfferingItem(
-                    name=name,
-                    source=FactSource.DISCOVERY_ANSWER,
-                    confidence=1.0,
-                    verification_status=VerificationStatus.OWNER_CONFIRMED,
-                )
-                for name in ProfileNormalizer.normalize_string_list(payload.services)
-            ]
+            profile.offerings.services = ProfileNormalizer.normalize_offerings(
+                payload.services,
+                source=FactSource.DISCOVERY_ANSWER,
+                verification_status=VerificationStatus.OWNER_CONFIRMED,
+            )
         if payload.offering_categories is not None:
             items = ProfileNormalizer.normalize_string_list(payload.offering_categories)
             profile.offerings.categories = _confirmed_tracked(items) if items else None
