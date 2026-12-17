@@ -14,7 +14,6 @@ Shyft Studio is an AI-powered website builder built for non-technical, tradition
 5. Render a responsive website.
 6. Allow editing, previewing, and publishing.
 
-> **Current Phase:** Phase 1 — Project Foundation. All architectural scaffolding, routing, API setup, health checks, MongoDB connection management, and environment configuration are in place. AI discovery and website generation features will be implemented in subsequent phases.
 
 ---
 
